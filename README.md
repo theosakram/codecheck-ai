@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# codecheck-ai
+
+Instant AI-powered code review in the browser. Paste your code, pick a model, get structured feedback on bugs, performance, readability, and security — streamed token by token.
+
+Built as a personal project to showcase AI integration, streaming UIs, and clean developer tooling.
+
+![codecheck screenshot](./public/screenshot.png)
+
+## Features
+
+- Structured review with severity levels (critical, warnings, suggestions)
+- Streaming response — feedback appears as it's generated
+- Multi-model support via OpenRouter (Claude, GPT-4o, Gemini, Deepseek)
+- BYOK (bring your own key) — your API key never touches the server, stored in localStorage only
+- Language-aware syntax highlighting via CodeMirror 6
+- Light/dark mode
+
+## Stack
+
+- **Framework** — Next.js 16 (App Router)
+- **Language** — TypeScript
+- **Styling** — Tailwind CSS v4
+- **UI** — shadcn/ui + Magic UI
+- **Editor** — CodeMirror 6
+- **AI** — OpenRouter API (streaming SSE)
+- **Deployment** — Vercel
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+You'll need a free OpenRouter API key → [openrouter.ai/keys](https://openrouter.ai/keys)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Add it via the **Add key** button in the app. It's stored only in your browser's localStorage.
 
-## Learn More
+## How BYOK works
 
-To learn more about Next.js, take a look at the following resources:
+Your API key is:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Entered in the browser
+2. Stored in `localStorage` — never in a database or environment variable
+3. Sent as a request header to a Next.js Edge Route Handler on each review
+4. Used in-memory to call OpenRouter, then discarded
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The server never logs or persists your key.
 
-## Deploy on Vercel
+## Project Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+src/
+├── app/
+│   ├── page.tsx              # Main page
+│   └── api/review/route.ts   # Edge route — proxies OpenRouter streaming
+├── components/
+│   ├── code-editor.tsx        # CodeMirror 6 wrapper
+│   ├── review-panel.tsx       # Streaming markdown output
+│   ├── api-key-dialog.tsx     # BYOK modal
+│   ├── language-selector.tsx  # Language dropdown
+│   └── model-selector.tsx     # Model dropdown
+├── hooks/
+│   ├── use-api-key.ts         # localStorage key management
+│   └── use-code-review.ts     # Streaming fetch logic
+└── lib/
+└── constants.ts           # Languages, models, system prompt
+```
+
+## Author
+
+**Theophany Sakra Muhammad** — Senior Frontend Engineer
+
+[Portfolio](https://theosakram.vercel.app) · [LinkedIn](https://linkedin.com/in/theosakram) · [GitHub](https://github.com/theosakram)
